@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* ===== نظام الألوان الموحّد ===== */
+/* اللون الأساسي للمشروع #1B4F8A مع تدرّجاته */
+@theme {
+  --color-primary: #1B4F8A;
+  --color-primary-dark: #14406F;
+  --color-primary-light: #2E86C1;
+  --color-primary-bg: #EBF5FB;
+
+  /* أنيميشن ظهور التنبيهات (Toast) */
+  --animate-bounce-in: bounce-in 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes bounce-in {
+  0% {
+    transform: translate(-50%, -24px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+/* ضبط الاتجاه الافتراضي للمشروع RTL */
+html {
+  direction: rtl;
+}

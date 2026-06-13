@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+
+  # قاعدة البيانات
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: gazarelief-db
+    environment:
+      SA_PASSWORD: "GazaRelief@2025!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - db_data:/var/opt/mssql
+    networks:
+      - gazarelief-network
+    restart: unless-stopped
+
+  # الـ API
+  api:
+    build:
+      context: .
+      dockerfile: GazaReliefHub.API/Dockerfile
+    container_name: gazarelief-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=db;Database=GazaReliefHubDb;User Id=sa;Password=GazaRelief@2025!;TrustServerCertificate=True
+      - JwtSettings__SecretKey=GazaReliefHub@2025#SecretKey!VeryLongAndSecure$Key
+      - JwtSettings__Issuer=GazaReliefHub.API
+      - JwtSettings__Audience=GazaReliefHub.Client
+      - JwtSettings__ExpiryInMinutes=60
+      - JwtSettings__RefreshTokenExpiryInDays=7
+    ports:
+      - "5000:8080"
+    depends_on:
+      - db
+    volumes:
+      - api_logs:/app/Logs
+      - api_uploads:/app/wwwroot/uploads
+    networks:
+      - gazarelief-network
+    restart: unless-stopped
+
+  # الـ Frontend
+  frontend:
+    build:
+      context: ./gaza-relief-hub-frontend
+      dockerfile: Dockerfile
+    container_name: gazarelief-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    networks:
+      - gazarelief-network
+    restart: unless-stopped
+
+networks:
+  gazarelief-network:
+    driver: bridge
+
+volumes:
+  db_data:
+  api_logs:
+  api_uploads:
